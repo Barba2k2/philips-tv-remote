@@ -2,6 +2,7 @@
 // The TV answers OPTIONS with 405, so every fetch must be a CORS "simple request":
 // POST/GET, string body, Content-Type text/plain, no custom headers.
 import { useSyncExternalStore } from 'react';
+import { findTv } from './scan.js';
 
 const IP_KEY = 'controle.tvIp';
 const DEFAULT_IP = '192.168.0.155';
@@ -26,6 +27,7 @@ let state = {
   tvIp: read(IP_KEY) || DEFAULT_IP,
   tvOnline: false,
   latency: null,
+  scan: 'idle', // idle | searching | missing
   tv: { volume: 30, muted: false },
 };
 const listeners = new Set();
@@ -89,8 +91,17 @@ export const conn = {
   setIp(ip) {
     const next = ip.trim() || DEFAULT_IP;
     write(IP_KEY, next);
-    set({ tvIp: next, status: 'connecting', tvOnline: false, latency: null });
+    set({ tvIp: next, status: 'connecting', tvOnline: false, latency: null, scan: 'idle' });
     poll();
+  },
+  // Looks for the TV on the network that serves this page and switches to it. Resolves to its IP or null.
+  async scan() {
+    if (state.scan === 'searching') return null;
+    set({ scan: 'searching' });
+    const page = location.hostname.split('.');
+    const ip = await findTv((page.length === 4 ? page : DEFAULT_IP.split('.')).slice(0, 3).join('.'));
+    if (ip) conn.setIp(ip); else set({ scan: 'missing' });
+    return ip;
   },
 };
 
