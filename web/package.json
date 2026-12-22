@@ -5,6 +5,7 @@
   "scripts": {
     "icons": "node ../scripts/icons.mjs",
     "dev": "vite",
+    "test": "node --test src",
     "build": "node ../scripts/icons.mjs && vite build"
   },
   "dependencies": {
