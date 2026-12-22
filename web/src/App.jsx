@@ -69,7 +69,7 @@ export default function App() {
         <section className="screen"><RemoteScreen notify={notify} /></section>
       </main>
 
-      <SettingsSheet key={sheet} open={sheet} onClose={() => setSheet(false)} />
+      <SettingsSheet key={sheet} open={sheet} onClose={() => setSheet(false)} notify={notify} />
     </div>
   );
 }
