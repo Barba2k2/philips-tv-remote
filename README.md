@@ -19,6 +19,7 @@ A static page served over plain HTTP on the LAN calls the TV directly at `http:/
 - App shortcuts (YouTube, Netflix, Prime Video) via recorded navigation macros
 - Volume and channel rockers beside the app shortcuts
 - Extra keys: Source, Options, Info, Adjust, Rewind, Fast forward (single scrolling page)
+- Find the TV: scans the local /24 network, tests each host and saves the TV IP (tap the status chip, then "Procurar TV")
 - Editable TV IP, stored in localStorage (default `192.168.0.155`)
 
 ## Build and run

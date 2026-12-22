@@ -2,12 +2,19 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { conn, useConn } from '../conn.js';
 import { APPS, macros, useMacros } from '../macros.js';
-import { tap } from '../ui.jsx';
+import { Ic, tap } from '../ui.jsx';
 
-export function SettingsSheet({ open, onClose }) {
-  const { tvIp } = useConn();
+export function SettingsSheet({ open, onClose, notify }) {
+  const { tvIp, scan } = useConn();
   const [ip, setIp] = useState(tvIp);
   const { macros: saved } = useMacros();
+  const searching = scan === 'searching';
+  const search = async () => {
+    const found = await conn.scan();
+    if (!found) return;
+    notify(`TV encontrada em ${found}`);
+    onClose();
+  };
   return (
     <AnimatePresence>
       {open && (
@@ -22,6 +29,13 @@ export function SettingsSheet({ open, onClose }) {
             <label className="field" style={{ marginTop: 22, padding: 16 }}>
               <input value={ip} inputMode="decimal" autoComplete="off" aria-label="IP da TV" onChange={(e) => setIp(e.target.value)} />
             </label>
+            <motion.button whileTap={tap} className="btn btn-flat" style={{ width: '100%', marginTop: 12 }} onClick={search} disabled={searching}>
+              {searching
+                ? <motion.span className="spinner" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }} />
+                : <Ic.search size={18} />}
+              {searching ? 'Procurando na rede…' : 'Procurar TV'}
+            </motion.button>
+            {scan === 'missing' && <div className="form-error" role="alert">Nenhuma TV encontrada. Confira se ela está ligada e no mesmo Wi-Fi.</div>}
             <div className="sheet-title" style={{ marginTop: 22 }}>Atalhos de apps</div>
             {APPS.map((a) => (
               <div key={a.id} className="macro-row">
